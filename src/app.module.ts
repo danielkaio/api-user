@@ -24,7 +24,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         database: config.get<string>('DB_NAME'),
         models: [User],
         autoLoadModels: true,
-        synchronize: true, // mantém criação automática
+        synchronize: false, // o sync é feito manualmente em onModuleInit
         logging: false, // pode trocar para console.log se quiser ver queries
       }),
     }),
@@ -35,12 +35,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
   ],
 })
 export class AppModule implements OnModuleInit {
-  constructor(private sequelize: Sequelize) {}
+  constructor(private readonly sequelize: Sequelize) {}
 
   async onModuleInit() {
     await this.connectWithRetry();
 
-    await this.sequelize.sync({ force: true });
+    // alter: ajusta colunas sem apagar os dados (force: true dropava a tabela a cada restart)
+    await this.sequelize.sync({ alter: true });
     console.log('✓ Tables synchronized');
 
     // populate initial users when application starts
@@ -48,8 +49,18 @@ export class AppModule implements OnModuleInit {
     if (userCount === 0) {
       console.log('Seeding database with initial data from app.module...');
       await User.bulkCreate([
-        { nome: 'John Doe', email: 'john.test@yahoo.com', isactive: true },
-        { nome: 'Jane Doe', email: 'jane.test@yahoo.com', isactive: true },
+        {
+          nome: 'John Doe',
+          email: 'john.test@yahoo.com',
+          isactive: true,
+          senha: '12345',
+        },
+        {
+          nome: 'Jane Doe',
+          email: 'jane.test@yahoo.com',
+          isactive: true,
+          senha: '12345',
+        },
       ]);
       console.log('✓ Database seeded successfully from app.module');
     }

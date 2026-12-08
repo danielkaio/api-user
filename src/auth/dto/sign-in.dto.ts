@@ -1,28 +1,25 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsInt, IsEmail } from 'class-validator';
+import { IsString, IsEmail } from 'class-validator';
 
 export class SignInDto {
   @ApiProperty({
-    description: 'Nome de usuário utilizado para login',
-    example: 'john_doe',
+    description: 'Nome do usuário cadastrado',
+    example: 'John Doe',
   })
   @IsString()
   nome: string | undefined;
 
   @ApiProperty({
-    description:
-      'Endereço de e-mail do usuário (opcional para o cenário atual)',
-    example: 'john@example.com',
+    description: 'Endereço de e-mail do usuário cadastrado',
+    example: 'john.test@yahoo.com',
   })
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   @IsEmail()
   email: string | undefined;
 
   @ApiProperty({
-    description: 'ID numérico do usuário cadastrado',
-    example: 23,
+    description: 'Senha do usuário cadastrado',
+    example: '12345',
   })
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-  @IsInt()
-  id: number | undefined;
+  @IsString()
+  senha: string | undefined;
 }

@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { AuthService } from './auth.service';
+import { AuthGuard } from './auth.guard';
 import { UserModule } from '../user/user.module';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller';
@@ -10,12 +12,15 @@ import { jwtConstants } from '../auth/constants';
     UserModule,
     JwtModule.register({
       global: true,
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
       secret: jwtConstants.secret,
       signOptions: { expiresIn: '60s' },
     }),
   ],
-  providers: [AuthService],
+  providers: [
+    AuthService,
+    // aplica o AuthGuard em TODAS as rotas da aplicação
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
   controllers: [AuthController],
   exports: [AuthService],
 })

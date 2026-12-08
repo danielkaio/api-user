@@ -9,6 +9,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dto/sign-in.dto';
+import { Public } from './public.decorator';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -18,7 +19,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Autenticar usuário',
     description:
-      'Realiza login do usuário com base em username e ID, retornando um token JWT',
+      'Realiza login do usuário com base em nome, e-mail e senha, retornando um token JWT',
   })
   @ApiBody({
     description: 'Dados necessários para autenticar o usuário',
@@ -27,9 +28,9 @@ export class AuthController {
       basic: {
         summary: 'Credenciais completas',
         value: {
-          nome: 'john_doe',
-          email: 'john@example.com',
-          id: 23,
+          nome: 'John Doe',
+          email: 'john.test@yahoo.com',
+          senha: '12345',
         },
       },
     },
@@ -53,14 +54,15 @@ export class AuthController {
     status: 401,
     description: 'Falha na autenticação - credenciais inválidas',
   })
+  @Public()
   @HttpCode(HttpStatus.OK)
   @Post('login')
   signIn(@Body() signInDto: SignInDto) {
-    const { nome, email, id } = signInDto;
-    if (nome === undefined || email === undefined || id === undefined) {
-      throw new BadRequestException('nome, email e id são obrigatórios');
+    const { nome, email, senha } = signInDto;
+    if (!nome || !email || !senha) {
+      throw new BadRequestException('nome, email e senha são obrigatórios');
     }
 
-    return this.authService.signIn(nome, email, id);
+    return this.authService.signIn(nome, email, senha);
   }
 }

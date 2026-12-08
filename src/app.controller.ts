@@ -17,12 +17,13 @@ import {
 } from '@nestjs/swagger';
 import { UserService } from './service/UserService';
 import { User } from './repository/UserRepository';
+import { Public } from './auth/public.decorator';
 
 @ApiTags('Users')
 @ApiBearerAuth()
 @Controller('users')
 export class UserController {
-  constructor(private userService: UserService) {}
+  constructor(private readonly userService: UserService) {}
 
   @ApiOperation({ summary: 'Listar todos os usuários' })
   @ApiResponse({
@@ -47,9 +48,9 @@ export class UserController {
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
   @Get(':id')
   async findOne(@Param('id') id: string): Promise<any> {
-    const userId = parseInt(id, 10);
-    if (isNaN(userId)) {
-      throw new Error('ID não encontrado ');
+    const userId = Number.parseInt(id, 10);
+    if (Number.isNaN(userId)) {
+      throw new TypeError('ID não encontrado ');
     }
 
     return this.userService.findOne(userId);
@@ -67,9 +68,9 @@ export class UserController {
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
   @Put(':id')
   async update(@Param('id') id: string, @Body() data: any): Promise<any> {
-    const userId = parseInt(id, 10);
-    if (isNaN(userId)) {
-      throw new Error('ID não encontrado');
+    const userId = Number.parseInt(id, 10);
+    if (Number.isNaN(userId)) {
+      throw new TypeError('ID não encontrado');
     }
     return this.userService.Update(userId, data);
   }
@@ -82,6 +83,7 @@ export class UserController {
     type: User,
   })
   @ApiResponse({ status: 400, description: 'Dados inválidos' })
+  @Public() // cadastro liberado: sem isso ninguém consegue criar o primeiro usuário
   @Post('/')
   create(@Body() body: string) {
     return this.userService.create(body);
@@ -106,9 +108,9 @@ export class UserController {
   @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
   @Delete(':id')
   async DeleteOne(@Param('id') id: string): Promise<any> {
-    const userId = parseInt(id, 10);
-    if (isNaN(userId)) {
-      throw new Error('ID não encontrado');
+    const userId = Number.parseInt(id, 10);
+    if (Number.isNaN(userId)) {
+      throw new TypeError('ID não encontrado');
     }
     return this.userService.deleteOne(userId);
   }

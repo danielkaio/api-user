@@ -40,6 +40,10 @@ export class UserService {
     return user;
   }
 
+  async findByEmail(email: string): Promise<User | null> {
+    return this.UserModel.findOne({ where: { email } });
+  }
+
   async Update(id: number, data: any): Promise<any> {
     const user = await this.UserModel.findByPk(id);
     if (!user) throw new Error('Usuário não existe');
