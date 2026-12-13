@@ -11,7 +11,6 @@ async function bootstrap() {
     )
     .setVersion('1.0.0')
     .addTag('Usuarios')
-    // habilita campo de autorização para bearer token
     .addBearerAuth({
       type: 'http',
       scheme: 'bearer',
