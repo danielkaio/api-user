@@ -3,17 +3,26 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuthService } from './auth.service';
 import { AuthGuard } from './auth.guard';
 import { UserModule } from '../user/user.module';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, JwtSignOptions } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { AuthController } from './auth.controller';
-import { jwtConstants } from '../auth/constants';
 
 @Module({
   imports: [
     UserModule,
-    JwtModule.register({
+    // segredo e validade vêm do .env (JWT_SECRET, JWT_EXPIRES_IN)
+    JwtModule.registerAsync({
       global: true,
-      secret: jwtConstants.secret,
-      signOptions: { expiresIn: '60s' },
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: {
+          expiresIn: config.get<string>(
+            'JWT_EXPIRES_IN',
+            '1h',
+          ) as JwtSignOptions['expiresIn'],
+        },
+      }),
     }),
   ],
   providers: [

@@ -6,8 +6,8 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
-import { jwtConstants } from './constants';
 import { IS_PUBLIC_KEY } from './public.decorator';
 
 @Injectable()
@@ -15,6 +15,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly reflector: Reflector,
+    private readonly config: ConfigService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -36,7 +37,7 @@ export class AuthGuard implements CanActivate {
     try {
       const payload: Record<string, unknown> =
         await this.jwtService.verifyAsync(token, {
-          secret: jwtConstants.secret,
+          secret: this.config.getOrThrow<string>('JWT_SECRET'),
         });
       // disponibiliza os dados do usuário logado em request.user
       request['user'] = payload;
