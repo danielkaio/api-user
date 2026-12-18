@@ -21,7 +21,7 @@ export class User extends Model {
   @Column
   declare nome: string;
 
-  @Column
+  @Column({ unique: true })
   declare email: string;
 
   @Column({ defaultValue: true })
