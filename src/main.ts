@@ -10,7 +10,8 @@ async function bootstrap() {
       'Documentação da API de usuários, incluindo autenticação JWT',
     )
     .setVersion('1.0.0')
-    .addTag('Usuarios')
+    .addTag('auth', 'Autenticação e emissão de token JWT')
+    .addTag('Users', 'Gestão de usuários')
     .addBearerAuth({
       type: 'http',
       scheme: 'bearer',

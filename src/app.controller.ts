@@ -18,14 +18,19 @@ import {
 import { UserService } from './service/UserService';
 import { User } from './repository/UserRepository';
 import { Public } from './auth/public.decorator';
+import {
+  CREATE_USER_EXAMPLE,
+  CreateUserDto,
+  USER_RESPONSE_EXAMPLE,
+} from './user/dto/create-user.dto';
 
 @ApiTags('Users')
-@ApiBearerAuth()
 @Controller('users')
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @ApiOperation({ summary: 'Listar todos os usuários' })
+  @ApiBearerAuth()
   @ApiResponse({
     status: 200,
     description: 'Lista de usuários retornada com sucesso',
@@ -38,6 +43,7 @@ export class UserController {
   }
 
   @ApiOperation({ summary: 'Buscar um usuário por ID' })
+  @ApiBearerAuth()
   @ApiParam({ name: 'id', description: 'ID do usuário', type: 'number' })
   @ApiResponse({
     status: 200,
@@ -57,6 +63,7 @@ export class UserController {
   }
 
   @ApiOperation({ summary: 'Atualizar um usuário' })
+  @ApiBearerAuth()
   @ApiParam({ name: 'id', description: 'ID do usuário', type: 'number' })
   @ApiBody({ description: 'Dados do usuário para atualização', type: Object })
   @ApiResponse({
@@ -76,19 +83,32 @@ export class UserController {
   }
 
   @ApiOperation({ summary: 'Criar um novo usuário' })
-  @ApiBody({ description: 'Dados do usuário para criação', type: Object })
+  @ApiBody({
+    description: 'Dados do usuário para criação',
+    type: CreateUserDto,
+    examples: {
+      basic: {
+        summary: 'Usuário padrão',
+        value: CREATE_USER_EXAMPLE,
+      },
+    },
+  })
   @ApiResponse({
     status: 201,
-    description: 'Usuário criado com sucesso',
-    type: User,
+    description: 'Usuário criado com sucesso (a senha nunca é retornada)',
+    schema: {
+      type: 'object',
+      example: USER_RESPONSE_EXAMPLE,
+    },
   })
   @ApiResponse({ status: 400, description: 'Dados inválidos' })
   @Public() // cadastro liberado: sem isso ninguém consegue criar o primeiro usuário
   @Post('/')
-  create(@Body() body: string) {
+  create(@Body() body: CreateUserDto) {
     return this.userService.create(body);
   }
   @ApiOperation({ summary: 'Deletar todos os usuários' })
+  @ApiBearerAuth()
   @ApiResponse({
     status: 200,
     description: 'Todos os usuários foram deletados com sucesso',
@@ -99,6 +119,7 @@ export class UserController {
     void this.userService.deleteAll();
   }
   @ApiOperation({ summary: 'Deletar um usuário por ID' })
+  @ApiBearerAuth()
   @ApiParam({ name: 'id', description: 'ID do usuário', type: 'number' })
   @ApiResponse({
     status: 200,
