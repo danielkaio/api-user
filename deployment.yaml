@@ -4,6 +4,7 @@ metadata:
   name: api-user
 spec:
   replicas: 1
+  revisionHistoryLimit: 5
   selector:
     matchLabels:
       app: api-user
@@ -14,7 +15,37 @@ spec:
     spec:
       containers:
         - name: api-user
-          image: api-user:latest
-          imagePullPolicy: Never
+          image: api-user:0.0.1 # substituído pelo deploy.sh a cada versão
+          imagePullPolicy: Never # imagem importada localmente no k3s
           ports:
             - containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: api-user-env
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DB_HOST
+              value: mysql
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: api-user-db
+                  key: DB_USER
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: api-user-db
+                  key: DB_PASS
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: api-user-db
+                  key: DB_NAME
+          readinessProbe:
+            tcpSocket:
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
